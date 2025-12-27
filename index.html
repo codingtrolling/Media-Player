@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Hub</title>
+    <style>
+        :root { --accent: #76b900; --bg: #050505; --card: #111; }
+        body { background: var(--bg); color: #eee; font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        
+        /* Header & Upload */
+        .header { padding: 20px; text-align: center; width: 100%; background: #000; border-bottom: 2px solid var(--accent); }
+        .upload-zone { margin: 20px; padding: 20px; border: 2px dashed #444; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+        .upload-zone:hover { border-color: var(--accent); background: #111; }
+
+        /* Stage Area */
+        #stage {
+            width: 90vw;
+            height: 70vh;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0,0,0,1);
+        }
+
+        /* Elements */
+        #v-element, #i-element { max-width: 100%; max-height: 100%; display: none; object-fit: contain; }
+        
+        /* Neon Controls */
+        .controls {
+            position: absolute;
+            bottom: 0; width: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none; /* Only for video/audio */
+            padding: 15px;
+            box-sizing: border-box;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .bar { flex-grow: 1; height: 5px; background: #333; position: relative; cursor: pointer; }
+        .fill { height: 100%; background: var(--accent); width: 0%; box-shadow: 0 0 10px var(--accent); }
+        
+        button { background: var(--accent); color: black; border: none; padding: 8px 15px; font-weight: bold; cursor: pointer; border-radius: 3px; }
+        button:hover { filter: brightness(1.2); }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>RTX MEDIA ENGINE</h2>
+    <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+        CLICK TO LOAD (IMAGE, VIDEO, OR AUDIO)
+        <input type="file" id="file-input" hidden accept="image/*,video/*,audio/*">
+    </div>
+</div>
+
+<div id="stage">
+    <div id="welcome-msg">Waiting for media...</div>
+    <img id="i-element">
+    <video id="v-element" controlslist="nodownload"></video>
+    
+    <div class="controls" id="v-controls">
+        <button id="p-btn">PLAY</button>
+        <div class="bar" id="p-bar-container"><div class="fill" id="p-fill"></div></div>
+        <span id="p-time">00:00</span>
+    </div>
+</div>
+
+<script>
+    const fileInput = document.getElementById('file-input');
+    const vEl = document.getElementById('v-element');
+    const iEl = document.getElementById('i-element');
+    const ctrl = document.getElementById('v-controls');
+    const msg = document.getElementById('welcome-msg');
+    
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Create the URL
+        const fileUrl = URL.createObjectURL(file);
+        msg.style.display = 'none';
+
+        if (file.type.startsWith('image')) {
+            // IMAGE MODE
+            vEl.style.display = 'none';
+            ctrl.style.display = 'none';
+            vEl.pause();
+            
+            iEl.src = fileUrl;
+            iEl.style.display = 'block';
+        } else {
+            // VIDEO/AUDIO MODE
+            iEl.style.display = 'none';
+            iEl.src = '';
+            
+            vEl.src = fileUrl;
+            vEl.style.display = 'block';
+            ctrl.style.display = 'flex';
+            vEl.play();
+        }
+    });
+
+    // Custom Video Control Logic
+    vEl.ontimeupdate = () => {
+        const p = (vEl.currentTime / vEl.duration) * 100;
+        document.getElementById('p-fill').style.width = p + '%';
+        let m = Math.floor(vEl.currentTime / 60);
+        let s = Math.floor(vEl.currentTime % 60);
+        document.getElementById('p-time').innerText = `${m}:${s<10?'0'+s:s}`;
+    };
+
+    document.getElementById('p-btn').onclick = () => {
+        if (vEl.paused) { vEl.play(); document.getElementById('p-btn').innerText='PAUSE'; }
+        else { vEl.pause(); document.getElementById('p-btn').innerText='PLAY'; }
+    };
+</script>
+
+</body>
+</html>
